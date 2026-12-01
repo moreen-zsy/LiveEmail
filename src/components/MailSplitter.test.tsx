@@ -9,7 +9,7 @@ describe("MailSplitter", () => {
 
     render(
       <MailSplitter
-        width={392}
+        value={392}
         min={260}
         max={640}
         onChange={onChange}
@@ -36,7 +36,7 @@ describe("MailSplitter", () => {
 
     render(
       <MailSplitter
-        width={260}
+        value={260}
         min={260}
         max={640}
         onChange={onChange}
@@ -46,5 +46,35 @@ describe("MailSplitter", () => {
 
     fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowLeft" });
     expect(onChange).toHaveBeenLastCalledWith(260);
+  });
+
+  it("adjusts height with up/down keys in horizontal mode", () => {
+    const onChange = vi.fn();
+    const onReset = vi.fn();
+
+    render(
+      <MailSplitter
+        orientation="horizontal"
+        value={280}
+        min={180}
+        max={480}
+        onChange={onChange}
+        onReset={onReset}
+      />,
+    );
+
+    const handle = screen.getByRole("separator", {
+      name: "调整邮件列表高度",
+    });
+    expect(handle).toHaveAttribute("aria-orientation", "horizontal");
+
+    fireEvent.keyDown(handle, { key: "ArrowDown" });
+    expect(onChange).toHaveBeenLastCalledWith(296);
+
+    fireEvent.keyDown(handle, { key: "ArrowUp" });
+    expect(onChange).toHaveBeenLastCalledWith(264);
+
+    fireEvent.keyDown(handle, { key: "Home" });
+    expect(onReset).toHaveBeenCalledTimes(1);
   });
 });

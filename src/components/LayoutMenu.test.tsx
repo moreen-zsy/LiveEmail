@@ -1,19 +1,37 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { fireEvent, render, screen } from "@testing-library/react";
 import { LayoutMenu } from "@/components/LayoutMenu";
-import { LIST_DEFAULT, useLayoutStore } from "@/store/layout";
+import {
+  LIST_DEFAULT,
+  LIST_HEIGHT_DEFAULT,
+  useLayoutStore,
+} from "@/store/layout";
+
+function renderMenu(overrides?: { width?: number; maxWidth?: number }) {
+  return render(
+    <LayoutMenu
+      width={overrides?.width ?? 392}
+      maxWidth={overrides?.maxWidth ?? 640}
+      height={LIST_HEIGHT_DEFAULT}
+      maxHeight={480}
+    />,
+  );
+}
 
 describe("LayoutMenu", () => {
   beforeEach(() => {
     window.localStorage.clear();
     useLayoutStore.setState({
       mailListWidth: LIST_DEFAULT,
+      mailListHeight: LIST_HEIGHT_DEFAULT,
+      orientation: "columns",
       readerWidthMode: "limited",
+      readerZoom: 1,
     });
   });
 
   it("opens the panel, applies presets and resets", () => {
-    render(<LayoutMenu width={392} maxWidth={640} />);
+    renderMenu();
 
     fireEvent.click(screen.getByRole("button", { name: "布局" }));
     expect(
@@ -34,8 +52,31 @@ describe("LayoutMenu", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("switches to the stacked layout and applies height presets", () => {
+    renderMenu();
+
+    fireEvent.click(screen.getByRole("button", { name: "布局" }));
+    fireEvent.click(screen.getByRole("button", { name: /上下/ }));
+    expect(useLayoutStore.getState().orientation).toBe("rows");
+
+    fireEvent.click(screen.getByRole("button", { name: /宽敞/ }));
+    expect(useLayoutStore.getState().mailListHeight).toBe(380);
+  });
+
+  it("adjusts the reader zoom", () => {
+    renderMenu();
+
+    fireEvent.click(screen.getByRole("button", { name: "布局" }));
+    fireEvent.click(screen.getByRole("button", { name: "放大正文" }));
+    expect(useLayoutStore.getState().readerZoom).toBe(1.1);
+    expect(screen.getByText("110%")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "重置缩放" }));
+    expect(useLayoutStore.getState().readerZoom).toBe(1);
+  });
+
   it("disables presets that do not fit the current window", () => {
-    render(<LayoutMenu width={276} maxWidth={276} />);
+    renderMenu({ width: 276, maxWidth: 276 });
 
     fireEvent.click(screen.getByRole("button", { name: "布局" }));
     expect(screen.getByRole("button", { name: /紧凑/ })).toBeDisabled();

@@ -20,8 +20,12 @@ import { isTauri } from "@/lib/utils";
 import { toast, useAppStore, useToastStore } from "@/store/app";
 import {
   LIST_DEFAULT,
+  LIST_HEIGHT_DEFAULT,
+  LIST_HEIGHT_MIN,
   LIST_MIN,
+  clampListHeight,
   clampListWidth,
+  maxListHeightFor,
   maxListWidthFor,
   useLayoutStore,
 } from "@/store/layout";
@@ -61,21 +65,28 @@ function AppShell() {
   const [syncing, setSyncing] = useState(false);
   const mailListWidth = useLayoutStore((state) => state.mailListWidth);
   const setMailListWidth = useLayoutStore((state) => state.setMailListWidth);
+  const mailListHeight = useLayoutStore((state) => state.mailListHeight);
+  const setMailListHeight = useLayoutStore((state) => state.setMailListHeight);
+  const orientation = useLayoutStore((state) => state.orientation);
   const mainRef = useRef<HTMLElement | null>(null);
-  const [mainWidth, setMainWidth] = useState(0);
+  const [mainSize, setMainSize] = useState({ width: 0, height: 0 });
 
   useEffect(() => {
     const element = mainRef.current;
     if (!element) return;
-    const update = () => setMainWidth(element.clientWidth);
+    const update = () =>
+      setMainSize({ width: element.clientWidth, height: element.clientHeight });
     update();
     const observer = new ResizeObserver(update);
     observer.observe(element);
     return () => observer.disconnect();
   }, []);
 
-  const maxListWidth = maxListWidthFor(mainWidth);
+  const maxListWidth = maxListWidthFor(mainSize.width);
   const effectiveListWidth = clampListWidth(mailListWidth, maxListWidth);
+  const maxListHeight = maxListHeightFor(mainSize.height);
+  const effectiveListHeight = clampListHeight(mailListHeight, maxListHeight);
+  const stacked = orientation === "rows";
 
   const { data: accounts = [], isLoading: accountsLoading } = useQuery({
     queryKey: ["accounts"],
@@ -339,14 +350,27 @@ function AppShell() {
           accounts.length === 0 ? (
             <Onboarding onAdd={() => setView("accounts")} />
           ) : (
-            <div className="flex min-w-0 flex-1">
-              <MailList width={effectiveListWidth} maxWidth={maxListWidth} />
-              <MailSplitter
+            <div
+              className={`flex min-w-0 flex-1 ${stacked ? "flex-col" : "flex-row"}`}
+            >
+              <MailList
                 width={effectiveListWidth}
-                min={LIST_MIN}
-                max={maxListWidth}
-                onChange={setMailListWidth}
-                onReset={() => setMailListWidth(LIST_DEFAULT)}
+                maxWidth={maxListWidth}
+                height={effectiveListHeight}
+                maxHeight={maxListHeight}
+                stacked={stacked}
+              />
+              <MailSplitter
+                orientation={stacked ? "horizontal" : "vertical"}
+                value={stacked ? effectiveListHeight : effectiveListWidth}
+                min={stacked ? LIST_HEIGHT_MIN : LIST_MIN}
+                max={stacked ? maxListHeight : maxListWidth}
+                onChange={stacked ? setMailListHeight : setMailListWidth}
+                onReset={() =>
+                  stacked
+                    ? setMailListHeight(LIST_HEIGHT_DEFAULT)
+                    : setMailListWidth(LIST_DEFAULT)
+                }
               />
               <ReaderPane />
             </div>

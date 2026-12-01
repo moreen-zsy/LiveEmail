@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import DOMPurify from "dompurify";
 import {
@@ -20,7 +20,7 @@ import { save } from "@tauri-apps/plugin-dialog";
 import { mailApi, settingsApi } from "@/lib/api";
 import type { AttachmentMeta } from "@/lib/types";
 import { useAppStore, toast } from "@/store/app";
-import { BODY_LIMIT, useLayoutStore } from "@/store/layout";
+import { BODY_LIMIT, ZOOM_STEP, useLayoutStore } from "@/store/layout";
 import {
   cn,
   formatBytes,
@@ -32,10 +32,14 @@ import {
 export function ReaderPane() {
   const { selectedId, openCompose, selectMessage } = useAppStore();
   const readerWidthMode = useLayoutStore((state) => state.readerWidthMode);
+  const readerZoom = useLayoutStore((state) => state.readerZoom);
+  const adjustReaderZoom = useLayoutStore((state) => state.adjustReaderZoom);
+  const setReaderZoom = useLayoutStore((state) => state.setReaderZoom);
   const bodyMaxWidth =
     readerWidthMode === "limited" ? BODY_LIMIT : undefined;
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
 
   const { data: settings } = useQuery({
     queryKey: ["settings"],
@@ -55,6 +59,19 @@ export function ReaderPane() {
         : null,
     [message, settings?.remote_images_trusted],
   );
+
+  // Ctrl + 滚轮缩放正文（阅读区挂载后才绑定监听）
+  useEffect(() => {
+    const element = scrollRef.current;
+    if (!element) return;
+    const handleWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey) return;
+      event.preventDefault();
+      adjustReaderZoom(event.deltaY < 0 ? ZOOM_STEP : -ZOOM_STEP);
+    };
+    element.addEventListener("wheel", handleWheel, { passive: false });
+    return () => element.removeEventListener("wheel", handleWheel);
+  }, [adjustReaderZoom, message?.id]);
 
   const invalidate = () => {
     void queryClient.invalidateQueries({ queryKey: ["messages"] });
@@ -134,7 +151,7 @@ export function ReaderPane() {
 
   if (selectedId == null) {
     return (
-      <div className="plush-panel relative flex h-full flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+      <div className="plush-panel relative flex min-h-0 flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
         <span className="plush-pompom absolute top-8 right-10 opacity-70" aria-hidden />
         <div className="pixel-scene" aria-hidden />
         <p className="plush-embroidery mt-1 text-2xl">选择一封邮件开始阅读</p>
@@ -163,7 +180,7 @@ export function ReaderPane() {
   }
 
   return (
-    <section className="plush-panel flex min-w-0 flex-1 flex-col overflow-hidden">
+    <section className="plush-panel flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
       <div className="plush-seam-bottom relative flex h-14 items-center gap-1.5 px-3">
         <ToolbarButton
           title="回复 (R)"
@@ -230,10 +247,20 @@ export function ReaderPane() {
             )}
           />
         </ToolbarButton>
+        {readerZoom !== 1 && (
+          <button
+            type="button"
+            title="重置正文缩放"
+            onClick={() => setReaderZoom(1)}
+            className="plush-chip ml-auto px-2 tabular-nums"
+          >
+            {Math.round(readerZoom * 100)}%
+          </button>
+        )}
         {busy && <Loader2 className="text-muted-foreground ml-1 size-4 animate-spin" />}
       </div>
 
-      <div className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={scrollRef} className="min-h-0 flex-1 overflow-x-auto overflow-y-auto">
         <div className="plush-seam-bottom relative px-6 py-5">
           <h1 className="plush-embroidery text-2xl leading-snug">
             {message.subject || "(无主题)"}
@@ -306,13 +333,16 @@ export function ReaderPane() {
           >
             <div
               className="mx-auto"
-              style={{ maxWidth: bodyMaxWidth }}
+              style={{ maxWidth: bodyMaxWidth, zoom: readerZoom }}
               dangerouslySetInnerHTML={{ __html: html }}
             />
           </div>
         ) : (
           <div className="mail-html plush-note-paper px-6 py-6 text-sm leading-relaxed">
-            <div className="mx-auto" style={{ maxWidth: bodyMaxWidth }}>
+            <div
+              className="mx-auto"
+              style={{ maxWidth: bodyMaxWidth, zoom: readerZoom }}
+            >
               <pre className="font-sans whitespace-pre-wrap">
                 {message.text_body ?? "(此邮件没有正文)"}
               </pre>
