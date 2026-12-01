@@ -482,6 +482,137 @@
   );
 }
 
+/* 列表与阅读区之间的可拖拽分隔条 */
+.mail-splitter {
+  position: relative;
+  flex: 0 0 12px;
+  width: 12px;
+  align-self: stretch;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+
+.mail-splitter::before {
+  content: "";
+  position: absolute;
+  top: 8px;
+  bottom: 8px;
+  left: 50%;
+  width: 2px;
+  transform: translateX(-50%);
+  background-image: repeating-linear-gradient(
+    180deg,
+    var(--plush-seam) 0 3px,
+    transparent 3px 7px
+  );
+  opacity: 0.55;
+  transition: opacity 0.12s steps(2);
+}
+
+.mail-splitter:hover::before,
+.mail-splitter:focus-visible::before,
+.mail-splitter[data-dragging="true"]::before {
+  opacity: 1;
+  background-image: repeating-linear-gradient(
+    180deg,
+    var(--plush-gold-deep) 0 3px,
+    transparent 3px 7px
+  );
+}
+
+.mail-splitter::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 28px;
+  transform: translate(-50%, -50%);
+  border: 1px solid color-mix(in srgb, var(--plush-ink) 38%, transparent);
+  background-color: var(--plush-card);
+  background-image: radial-gradient(var(--plush-seam) 1px, transparent 1px);
+  background-size: 4px 4px;
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--plush-shadow) 55%, transparent);
+  opacity: 0.85;
+}
+
+.mail-splitter:hover::after,
+.mail-splitter:focus-visible::after,
+.mail-splitter[data-dragging="true"]::after {
+  opacity: 1;
+  border-color: var(--plush-ink);
+  background-color: var(--plush-gold);
+}
+
+.mail-splitter:focus-visible {
+  outline: 2px dashed var(--plush-gold);
+  outline-offset: 2px;
+}
+
+body.is-resizing,
+body.is-resizing * {
+  cursor: col-resize !important;
+  user-select: none !important;
+}
+
+/* 布局菜单里的选项按钮 */
+.layout-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 5px 4px;
+  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--plush-ink) 42%, transparent);
+  background-color: var(--plush-cream-light);
+  background-image: var(--pixel-dither);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--plush-shadow) 48%, transparent);
+  color: var(--plush-ink);
+  transition:
+    transform 0.08s steps(2),
+    box-shadow 0.08s steps(2),
+    background-color 0.12s steps(2);
+}
+
+.layout-option:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--plush-shadow) 55%, transparent);
+}
+
+.layout-option.is-active {
+  border-color: var(--plush-ink);
+  background-color: var(--plush-gold);
+  box-shadow:
+    inset 2px 2px 0 color-mix(in srgb, var(--plush-ink) 16%, transparent),
+    1px 1px 0 var(--plush-shadow);
+}
+
+.layout-option:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.layout-option-name {
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.layout-option-value {
+  font-size: 11px;
+  color: var(--plush-ink-soft);
+}
+
+.layout-option.is-active .layout-option-value {
+  color: color-mix(in srgb, var(--plush-ink) 72%, transparent);
+}
+
+.layout-divider {
+  height: 1px;
+  margin: 10px 0;
+  background: color-mix(in srgb, var(--plush-ink) 22%, transparent);
+}
+
 /* 像素图标章：方块 + 油墨描边 + 硬边阴影 */
 .plush-icon {
   display: inline-flex;

@@ -17,10 +17,16 @@ import { mailApi } from "@/lib/api";
 import type { MessageQuery } from "@/lib/types";
 import { useAppStore, toast } from "@/store/app";
 import { cn, formatMailDate, senderLabel } from "@/lib/utils";
+import { LayoutMenu } from "@/components/LayoutMenu";
 
 const PAGE_SIZE = 200;
 
-export function MailList() {
+interface MailListProps {
+  width: number;
+  maxWidth: number;
+}
+
+export function MailList({ width, maxWidth }: MailListProps) {
   const {
     accountId,
     folderId,
@@ -162,7 +168,10 @@ export function MailList() {
   const allSelected = items.length > 0 && items.every((m) => selection.has(m.id));
 
   return (
-    <section className="plush-panel flex w-[392px] shrink-0 flex-col overflow-hidden">
+    <section
+      className="plush-panel flex shrink-0 flex-col overflow-hidden"
+      style={{ width }}
+    >
       <div className="plush-seam-bottom relative flex h-14 items-center gap-2 px-3">
         <div className="relative flex-1">
           <span className="plush-icon plush-icon-mint pointer-events-none absolute top-1/2 left-1.5 size-6 -translate-y-1/2">
@@ -179,6 +188,7 @@ export function MailList() {
         {isFetching && (
           <Loader2 className="text-muted-foreground size-4 shrink-0 animate-spin" />
         )}
+        <LayoutMenu width={width} maxWidth={maxWidth} />
       </div>
 
       <div className="flex items-center gap-1.5 px-3 py-2">

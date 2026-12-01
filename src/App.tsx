@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -8,6 +8,7 @@ import {
 import { Plus, X } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
 import { MailList } from "@/components/MailList";
+import { MailSplitter } from "@/components/MailSplitter";
 import { ReaderPane } from "@/components/ReaderPane";
 import { AccountSettings } from "@/features/accounts/AccountSettings";
 import { SettingsView } from "@/features/settings/SettingsView";
@@ -17,6 +18,13 @@ import { accountsApi, mailApi, settingsApi } from "@/lib/api";
 import type { MessageDetail, MessagePage, MessageSummary } from "@/lib/types";
 import { isTauri } from "@/lib/utils";
 import { toast, useAppStore, useToastStore } from "@/store/app";
+import {
+  LIST_DEFAULT,
+  LIST_MIN,
+  clampListWidth,
+  maxListWidthFor,
+  useLayoutStore,
+} from "@/store/layout";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -51,6 +59,23 @@ function AppShell() {
   } = useAppStore();
   const client = useQueryClient();
   const [syncing, setSyncing] = useState(false);
+  const mailListWidth = useLayoutStore((state) => state.mailListWidth);
+  const setMailListWidth = useLayoutStore((state) => state.setMailListWidth);
+  const mainRef = useRef<HTMLElement | null>(null);
+  const [mainWidth, setMainWidth] = useState(0);
+
+  useEffect(() => {
+    const element = mainRef.current;
+    if (!element) return;
+    const update = () => setMainWidth(element.clientWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+
+  const maxListWidth = maxListWidthFor(mainWidth);
+  const effectiveListWidth = clampListWidth(mailListWidth, maxListWidth);
 
   const { data: accounts = [], isLoading: accountsLoading } = useQuery({
     queryKey: ["accounts"],
@@ -309,15 +334,22 @@ function AppShell() {
         onSync={() => void syncNow()}
       />
 
-      <main className="flex min-w-0 flex-1 gap-3">
+      <main ref={mainRef} className="flex min-w-0 flex-1 gap-3">
         {view === "mail" ? (
           accounts.length === 0 ? (
             <Onboarding onAdd={() => setView("accounts")} />
           ) : (
-            <>
-              <MailList />
+            <div className="flex min-w-0 flex-1">
+              <MailList width={effectiveListWidth} maxWidth={maxListWidth} />
+              <MailSplitter
+                width={effectiveListWidth}
+                min={LIST_MIN}
+                max={maxListWidth}
+                onChange={setMailListWidth}
+                onReset={() => setMailListWidth(LIST_DEFAULT)}
+              />
               <ReaderPane />
-            </>
+            </div>
           )
         ) : view === "accounts" ? (
           <div className="plush-panel min-w-0 flex-1 overflow-y-auto">

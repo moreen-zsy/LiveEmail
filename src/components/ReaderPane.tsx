@@ -20,6 +20,7 @@ import { save } from "@tauri-apps/plugin-dialog";
 import { mailApi, settingsApi } from "@/lib/api";
 import type { AttachmentMeta } from "@/lib/types";
 import { useAppStore, toast } from "@/store/app";
+import { BODY_LIMIT, useLayoutStore } from "@/store/layout";
 import {
   cn,
   formatBytes,
@@ -30,6 +31,9 @@ import {
 
 export function ReaderPane() {
   const { selectedId, openCompose, selectMessage } = useAppStore();
+  const readerWidthMode = useLayoutStore((state) => state.readerWidthMode);
+  const bodyMaxWidth =
+    readerWidthMode === "limited" ? BODY_LIMIT : undefined;
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
 
@@ -299,12 +303,21 @@ export function ReaderPane() {
           <div
             className="mail-html plush-note-paper px-6 py-6 text-sm leading-relaxed"
             onClick={handleContentClick}
-            dangerouslySetInnerHTML={{ __html: html }}
-          />
+          >
+            <div
+              className="mx-auto"
+              style={{ maxWidth: bodyMaxWidth }}
+              dangerouslySetInnerHTML={{ __html: html }}
+            />
+          </div>
         ) : (
-          <pre className="plush-note-paper px-6 py-6 font-sans text-sm leading-relaxed whitespace-pre-wrap">
-            {message.text_body ?? "(此邮件没有正文)"}
-          </pre>
+          <div className="mail-html plush-note-paper px-6 py-6 text-sm leading-relaxed">
+            <div className="mx-auto" style={{ maxWidth: bodyMaxWidth }}>
+              <pre className="font-sans whitespace-pre-wrap">
+                {message.text_body ?? "(此邮件没有正文)"}
+              </pre>
+            </div>
+          </div>
         )}
       </div>
     </section>
