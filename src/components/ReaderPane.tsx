@@ -5,7 +5,6 @@ import {
   Archive,
   Download,
   Forward,
-  Inbox,
   Loader2,
   Mail,
   MailOpen,
@@ -131,10 +130,11 @@ export function ReaderPane() {
 
   if (selectedId == null) {
     return (
-      <div className="flex h-full flex-1 flex-col items-center justify-center gap-3 text-center">
-        <Inbox className="text-muted-foreground size-10" />
-        <p className="text-sm font-medium">选择一封邮件开始阅读</p>
-        <p className="text-muted-foreground max-w-xs text-xs">
+      <div className="plush-panel relative flex h-full flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+        <span className="plush-pompom absolute top-8 right-10 opacity-70" aria-hidden />
+        <div className="pixel-scene" aria-hidden />
+        <p className="plush-embroidery mt-1 text-2xl">选择一封邮件开始阅读</p>
+        <p className="text-muted-foreground max-w-xs text-sm leading-relaxed">
           支持全文搜索、附件下载、回复、转发与快捷操作
         </p>
       </div>
@@ -143,7 +143,7 @@ export function ReaderPane() {
 
   if (isLoading) {
     return (
-      <div className="text-muted-foreground flex flex-1 items-center justify-center gap-2 text-sm">
+      <div className="plush-panel text-muted-foreground flex flex-1 items-center justify-center gap-2 text-sm">
         <Loader2 className="size-4 animate-spin" />
         正在加载邮件…
       </div>
@@ -152,15 +152,15 @@ export function ReaderPane() {
 
   if (!message) {
     return (
-      <div className="text-muted-foreground flex flex-1 items-center justify-center text-sm">
+      <div className="plush-panel text-muted-foreground flex flex-1 items-center justify-center text-sm">
         邮件不存在或已被删除
       </div>
     );
   }
 
   return (
-    <section className="flex min-w-0 flex-1 flex-col">
-      <div className="flex h-14 items-center gap-1 border-b px-3">
+    <section className="plush-panel flex min-w-0 flex-1 flex-col overflow-hidden">
+      <div className="plush-seam-bottom relative flex h-14 items-center gap-1.5 px-3">
         <ToolbarButton
           title="回复 (R)"
           onClick={() =>
@@ -197,7 +197,7 @@ export function ReaderPane() {
         >
           <Forward className="size-4" />
         </ToolbarButton>
-        <div className="bg-border mx-1 h-5 w-px" />
+        <span className="mx-1 h-5 w-px bg-[var(--plush-seam)] opacity-70" />
         <ToolbarButton title="归档 (E)" onClick={() => void runMove("archive")}>
           <Archive className="size-4" />
         </ToolbarButton>
@@ -207,7 +207,7 @@ export function ReaderPane() {
         <ToolbarButton title="删除 (#)" onClick={() => void runMove("delete")}>
           <Trash2 className="size-4" />
         </ToolbarButton>
-        <div className="bg-border mx-1 h-5 w-px" />
+        <span className="mx-1 h-5 w-px bg-[var(--plush-seam)] opacity-70" />
         <ToolbarButton
           title={message.is_read ? "标为未读 (U)" : "标为已读"}
           onClick={() => void runFlags(!message.is_read)}
@@ -221,7 +221,8 @@ export function ReaderPane() {
           <Star
             className={cn(
               "size-4",
-              message.is_flagged && "fill-amber-400 text-amber-500",
+              message.is_flagged &&
+                "fill-[var(--plush-gold)] text-[var(--plush-gold-deep)]",
             )}
           />
         </ToolbarButton>
@@ -229,39 +230,50 @@ export function ReaderPane() {
       </div>
 
       <div className="min-h-0 flex-1 overflow-y-auto">
-        <div className="border-b px-6 py-4">
-          <h1 className="text-lg font-semibold">
+        <div className="plush-seam-bottom relative px-6 py-5">
+          <h1 className="plush-embroidery text-2xl leading-snug">
             {message.subject || "(无主题)"}
           </h1>
-          <div className="text-muted-foreground mt-2 space-y-1 text-sm">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-foreground font-medium">
-                {senderLabel(message.from_name, message.from_addr)}
-              </span>
-              <span>&lt;{message.from_addr}&gt;</span>
-              <span className="ml-auto text-xs">
-                {formatFullDate(message.date)}
-              </span>
-            </div>
-            <div className="text-xs">收件人：{message.to_addrs || "—"}</div>
+          <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+            <span className="plush-tag plush-tag-pink px-2 py-0.5">
+              发件人
+            </span>
+            <span className="text-foreground font-bold">
+              {senderLabel(message.from_name, message.from_addr)}
+            </span>
+            <span className="text-muted-foreground text-xs">
+              &lt;{message.from_addr}&gt;
+            </span>
+            <span className="text-muted-foreground ml-auto text-xs">
+              {formatFullDate(message.date)}
+            </span>
+          </div>
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <span className="plush-tag plush-tag-cream">
+              收件人：{message.to_addrs || "—"}
+            </span>
             {message.cc_addrs && (
-              <div className="text-xs">抄送：{message.cc_addrs}</div>
+              <span className="plush-tag plush-tag-cream">
+                抄送：{message.cc_addrs}
+              </span>
             )}
-            <div className="text-xs">
-              账户：{message.account_email} · 文件夹：{message.folder_name}
-            </div>
+            <span className="plush-tag plush-tag-taro">
+              {message.account_email} · {message.folder_name}
+            </span>
           </div>
 
           {message.attachments.length > 0 && (
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-4 flex flex-wrap gap-2">
               {message.attachments.map((attachment) => (
                 <div
                   key={attachment.id}
-                  className="bg-secondary flex items-center gap-2 rounded-md px-2 py-1 text-xs"
+                  className="plush-patch flex items-center gap-2 px-2.5 py-1.5 text-xs"
                 >
-                  <Paperclip className="size-3.5" />
+                  <span className="plush-icon plush-icon-pink size-5">
+                    <Paperclip className="size-3" />
+                  </span>
                   <button
-                    className="max-w-52 truncate hover:underline"
+                    className="max-w-52 truncate font-medium hover:underline"
                     onClick={() => void openAttachment(attachment)}
                     title={attachment.filename}
                   >
@@ -273,9 +285,9 @@ export function ReaderPane() {
                   <button
                     title="保存附件"
                     onClick={() => void downloadAttachment(attachment)}
-                    className="hover:bg-background rounded p-0.5"
+                    className="plush-icon-btn size-5"
                   >
-                    <Download className="size-3.5" />
+                    <Download className="size-3" />
                   </button>
                 </div>
               ))}
@@ -285,12 +297,12 @@ export function ReaderPane() {
 
         {html ? (
           <div
-            className="mail-html px-6 py-5 text-sm leading-relaxed"
+            className="mail-html plush-note-paper px-6 py-6 text-sm leading-relaxed"
             onClick={handleContentClick}
             dangerouslySetInnerHTML={{ __html: html }}
           />
         ) : (
-          <pre className="px-6 py-5 font-sans text-sm leading-relaxed whitespace-pre-wrap">
+          <pre className="plush-note-paper px-6 py-6 font-sans text-sm leading-relaxed whitespace-pre-wrap">
             {message.text_body ?? "(此邮件没有正文)"}
           </pre>
         )}
@@ -312,7 +324,7 @@ function ToolbarButton({
     <button
       title={title}
       onClick={onClick}
-      className="hover:bg-accent inline-flex size-8 items-center justify-center rounded-md"
+      className="plush-icon-btn size-8"
     >
       {children}
     </button>

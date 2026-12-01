@@ -5,7 +5,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
-import { Mail, Plus, X } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import { Sidebar } from "@/components/Sidebar";
 import { MailList } from "@/components/MailList";
 import { ReaderPane } from "@/components/ReaderPane";
@@ -301,7 +301,7 @@ function AppShell() {
   };
 
   return (
-    <div className="flex h-screen w-screen overflow-hidden bg-background text-foreground">
+    <div className="app-plush flex h-screen w-screen gap-3 overflow-hidden p-4 text-foreground">
       <Sidebar
         accounts={accounts}
         folders={folders}
@@ -309,7 +309,7 @@ function AppShell() {
         onSync={() => void syncNow()}
       />
 
-      <main className="flex min-w-0 flex-1">
+      <main className="flex min-w-0 flex-1 gap-3">
         {view === "mail" ? (
           accounts.length === 0 ? (
             <Onboarding onAdd={() => setView("accounts")} />
@@ -320,11 +320,11 @@ function AppShell() {
             </>
           )
         ) : view === "accounts" ? (
-          <div className="min-w-0 flex-1 overflow-y-auto">
+          <div className="plush-panel min-w-0 flex-1 overflow-y-auto">
             <AccountSettings />
           </div>
         ) : (
-          <div className="min-w-0 flex-1 overflow-y-auto">
+          <div className="plush-panel min-w-0 flex-1 overflow-y-auto">
             <SettingsView />
           </div>
         )}
@@ -346,19 +346,24 @@ function AppShell() {
 
 function Onboarding({ onAdd }: { onAdd: () => void }) {
   return (
-    <div className="flex h-full flex-1 flex-col items-center justify-center gap-3 text-center">
-      <Mail className="text-muted-foreground size-10" />
-      <h2 className="text-lg font-semibold">欢迎使用 LiveEmail</h2>
-      <p className="text-muted-foreground max-w-sm text-sm">
+    <div className="plush-panel relative flex h-full flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
+      <span className="plush-pompom absolute top-8 left-8 opacity-80" aria-hidden />
+      <span className="plush-pompom absolute right-10 bottom-10 opacity-70" aria-hidden />
+      <div className="pixel-scene mb-1" aria-hidden />
+      <h2 className="plush-embroidery mt-1 text-4xl">
+        欢迎使用 LiveEmail
+      </h2>
+      <p className="text-muted-foreground max-w-sm text-sm leading-relaxed">
         添加一个邮箱账户开始收发邮件。支持 Gmail、Outlook、QQ、163
         及自定义 IMAP/SMTP 服务。
       </p>
       <button
         onClick={onAdd}
-        className="bg-primary text-primary-foreground hover:bg-primary/90 mt-2 inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-medium"
+        className="plush-btn plush-btn-mint mt-3 h-10 px-5 text-sm"
       >
         <Plus className="size-4" />
         添加账户
+        <span className="plush-button-deco ml-1" aria-hidden />
       </button>
     </div>
   );
@@ -372,21 +377,21 @@ function Toasts() {
         <div
           key={item.id}
           className={[
-            "pointer-events-auto flex items-start gap-2 rounded-lg border px-3 py-2 text-sm shadow-lg",
+            "plush-toast pointer-events-auto relative flex items-start gap-2 px-3.5 py-2.5 text-sm",
             item.kind === "error"
-              ? "border-destructive/40 bg-destructive/10 text-destructive"
+              ? "text-destructive"
               : item.kind === "success"
-                ? "border-green-600/30 bg-green-600/10 text-green-700 dark:text-green-400"
-                : "bg-card",
+                ? "text-[#4f7a63] dark:text-[#a6d8bd]"
+                : "text-foreground",
           ].join(" ")}
         >
           <span className="min-w-0 flex-1 break-words">{item.text}</span>
           <button
             onClick={() => dismiss(item.id)}
-            className="hover:bg-accent rounded p-0.5"
+            className="plush-icon-btn size-5 shrink-0"
             aria-label="关闭提示"
           >
-            <X className="size-3.5" />
+            <X className="size-3" />
           </button>
         </div>
       ))}

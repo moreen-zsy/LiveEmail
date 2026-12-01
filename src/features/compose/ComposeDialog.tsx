@@ -325,8 +325,8 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
   return (
     <Dialog open onOpenChange={(value) => !value && onClose()}>
       <DialogContent className="flex h-[88vh] max-w-3xl flex-col gap-0 p-0">
-        <DialogHeader className="border-b px-5 py-3">
-          <DialogTitle className="text-base">
+        <DialogHeader className="plush-seam-bottom relative px-5 py-3">
+          <DialogTitle className="plush-embroidery text-2xl">
             {intent.mode === "reply"
               ? "回复"
               : intent.mode === "replyAll"
@@ -339,13 +339,13 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
           </DialogTitle>
         </DialogHeader>
 
-        <div className="flex flex-col gap-1.5 border-b px-5 py-3 text-sm">
+        <div className="plush-seam-bottom relative flex flex-col gap-1.5 px-5 py-3 text-sm">
           <div className="flex items-center gap-2">
             <span className="text-muted-foreground w-12 shrink-0 text-xs">发件人</span>
             <select
               value={accountId ?? ""}
               onChange={(e) => setAccountId(Number(e.target.value))}
-              className="border-input bg-background h-8 min-w-0 flex-1 rounded-md border px-2 text-sm"
+              className="plush-input h-8 min-w-0 flex-1 px-2 text-sm"
             >
               {accounts.map((a) => (
                 <option key={a.id} value={a.id}>
@@ -354,7 +354,7 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
               ))}
             </select>
             <button
-              className="text-muted-foreground text-xs hover:underline"
+              className="plush-chip"
               onClick={() => setShowCc((v) => !v)}
             >
               抄送/密送
@@ -369,7 +369,7 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
                 setTo(e.target.value);
               }}
               placeholder="多个地址用逗号分隔"
-              className="border-input bg-background h-8 min-w-0 flex-1 rounded-md border px-2 text-sm"
+              className="plush-input h-8 min-w-0 flex-1 px-2 text-sm"
             />
           </div>
           {showCc && (
@@ -382,7 +382,7 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
                     dirty.current = true;
                     setCc(e.target.value);
                   }}
-                  className="border-input bg-background h-8 min-w-0 flex-1 rounded-md border px-2 text-sm"
+                  className="plush-input h-8 min-w-0 flex-1 px-2 text-sm"
                 />
               </div>
               <div className="flex items-center gap-2">
@@ -393,7 +393,7 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
                     dirty.current = true;
                     setBcc(e.target.value);
                   }}
-                  className="border-input bg-background h-8 min-w-0 flex-1 rounded-md border px-2 text-sm"
+                  className="plush-input h-8 min-w-0 flex-1 px-2 text-sm"
                 />
               </div>
             </>
@@ -407,12 +407,12 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
                 setSubject(e.target.value);
               }}
               placeholder="邮件主题"
-              className="border-input bg-background h-8 min-w-0 flex-1 rounded-md border px-2 text-sm"
+              className="plush-input h-8 min-w-0 flex-1 px-2 text-sm"
             />
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-0.5 border-b px-3 py-1.5">
+        <div className="plush-seam-bottom relative flex flex-wrap items-center gap-1 px-3 py-1.5">
           <EditorButton
             title="加粗"
             active={!plain && Boolean(editor?.isActive("bold"))}
@@ -475,7 +475,7 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
           <EditorButton title="插入图片" disabled={plain} onClick={insertImage}>
             <ImagePlus className="size-4" />
           </EditorButton>
-          <div className="bg-border mx-1 h-5 w-px" />
+          <span className="mx-1 h-5 w-px bg-[var(--plush-seam)] opacity-70" />
           <EditorButton
             title="撤销"
             disabled={plain}
@@ -492,16 +492,13 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
           </EditorButton>
           <button
             onClick={togglePlain}
-            className={cn(
-              "ml-auto rounded px-2 py-1 text-xs",
-              plain ? "bg-primary text-primary-foreground" : "hover:bg-accent",
-            )}
+            className={cn("plush-chip ml-auto", plain && "is-active")}
           >
             {plain ? "富文本" : "纯文本"}
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="plush-note-paper min-h-0 flex-1 overflow-y-auto">
           {plain ? (
             <textarea
               value={plainText}
@@ -517,11 +514,11 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
         </div>
 
         {attachments.length > 0 && (
-          <div className="flex flex-wrap gap-2 border-t px-5 py-2">
+          <div className="plush-seam-top relative flex flex-wrap gap-2 px-5 py-2">
             {attachments.map((path) => (
               <span
                 key={path}
-                className="bg-secondary flex max-w-64 items-center gap-1.5 rounded px-2 py-1 text-xs"
+                className="plush-patch flex max-w-64 items-center gap-1.5 px-2 py-1 text-xs"
               >
                 <Paperclip className="size-3 shrink-0" />
                 <span className="truncate">{path.split(/[\\/]/).pop()}</span>
@@ -530,7 +527,7 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
                     dirty.current = true;
                     setAttachments((list) => list.filter((p) => p !== path));
                   }}
-                  className="hover:bg-background rounded p-0.5"
+                  className="plush-icon-btn size-5"
                   aria-label="移除附件"
                 >
                   <X className="size-3" />
@@ -541,13 +538,15 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
         )}
 
         {error && (
-          <div className="text-destructive border-t px-5 py-2 text-xs">{error}</div>
+          <div className="plush-seam-top text-destructive relative px-5 py-2 text-xs">
+            {error}
+          </div>
         )}
 
-        <div className="flex items-center gap-2 border-t px-5 py-3">
+        <div className="plush-seam-top relative flex items-center gap-2 px-5 py-3">
           <button
             onClick={() => void addAttachments()}
-            className="border-input bg-background hover:bg-accent inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm"
+            className="plush-btn plush-btn-soft h-8 px-3 text-sm"
           >
             <Paperclip className="size-4" />
             附件
@@ -555,7 +554,7 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
           <button
             onClick={() => void persistDraft(true)}
             disabled={draftSaving || accountId == null}
-            className="border-input bg-background hover:bg-accent inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm disabled:opacity-50"
+            className="plush-btn plush-btn-soft h-8 px-3 text-sm"
           >
             {draftSaving && <Loader2 className="size-3.5 animate-spin" />}
             存草稿
@@ -563,17 +562,18 @@ export function ComposeDialog({ intent, accounts, signature, draft, onClose }: P
           <div className="ml-auto flex items-center gap-2">
             <button
               onClick={onClose}
-              className="hover:bg-accent h-8 rounded-md px-3 text-sm"
+              className="plush-btn plush-btn-soft h-8 px-3 text-sm"
             >
               取消
             </button>
             <button
               onClick={() => void handleSend()}
               disabled={sending}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-8 items-center gap-1.5 rounded-md px-4 text-sm font-medium disabled:opacity-50"
+              className="plush-btn plush-btn-mint h-8 px-4 text-sm"
             >
               {sending ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
               发送
+              <span className="plush-button-deco ml-1" aria-hidden />
             </button>
           </div>
         </div>
@@ -601,8 +601,8 @@ function EditorButton({
       onClick={onClick}
       disabled={disabled}
       className={cn(
-        "inline-flex size-7 items-center justify-center rounded",
-        active ? "bg-accent" : "hover:bg-accent",
+        "plush-icon-btn size-7",
+        active && "is-active",
         disabled ? "opacity-40" : "",
       )}
     >

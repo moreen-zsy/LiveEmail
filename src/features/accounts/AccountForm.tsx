@@ -214,13 +214,15 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
   };
 
   return (
-    <div className="bg-background/80 fixed inset-0 z-50 flex items-center justify-center p-6 backdrop-blur-sm">
-      <div className="bg-card max-h-[85vh] w-full max-w-lg overflow-y-auto rounded-xl border shadow-lg">
-        <div className="flex items-center justify-between border-b px-6 py-4">
-          <h2 className="font-semibold">{account ? "编辑账户" : "添加账户"}</h2>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#4a3b32]/45 p-6 backdrop-blur-[2px]">
+      <div className="plush-dialog max-h-[85vh] w-full max-w-lg overflow-y-auto">
+        <div className="plush-seam-bottom relative flex items-center justify-between px-6 py-4">
+          <h2 className="plush-embroidery text-2xl">
+            {account ? "编辑账户" : "添加账户"}
+          </h2>
           <button
             onClick={onClose}
-            className="hover:bg-accent rounded-md p-1"
+            className="plush-icon-btn size-7"
             aria-label="关闭"
           >
             <X className="size-4" />
@@ -232,7 +234,7 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
             <select
               value={form.provider}
               onChange={(e) => applyPreset(e.target.value)}
-              className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+              className="plush-input h-9 w-full px-3 text-sm"
             >
               {presets.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -252,7 +254,7 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
                 value={form.email}
                 onChange={(e) => set("email", e.target.value)}
                 placeholder="you@example.com"
-                className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                className="plush-input h-9 w-full px-3 text-sm"
               />
             </Field>
             <Field label="显示名称（可选）">
@@ -260,7 +262,7 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
                 value={form.display_name}
                 onChange={(e) => set("display_name", e.target.value)}
                 placeholder="张三"
-                className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                className="plush-input h-9 w-full px-3 text-sm"
               />
             </Field>
           </div>
@@ -273,7 +275,7 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
                 onChange={(e) => set("secret", e.target.value)}
                 placeholder={account ? "留空则保持原凭据不变" : ""}
                 autoComplete="off"
-                className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                className="plush-input h-9 w-full px-3 text-sm"
               />
               <p className="text-muted-foreground mt-1 text-xs">
                 {account ? "留空则保持已保存的凭据不变。" : secretHint}
@@ -285,7 +287,7 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
             <select
               value={form.auth_type}
               onChange={(e) => set("auth_type", e.target.value)}
-              className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+              className="plush-input h-9 w-full px-3 text-sm"
             >
               <option value="password">密码 / 授权码</option>
               <option value="oauth2">OAuth2（Gmail / Outlook）</option>
@@ -300,7 +302,7 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
                     value={form.oauth_client_id}
                     onChange={(e) => set("oauth_client_id", e.target.value)}
                     placeholder="在服务商控制台创建桌面应用获得"
-                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                    className="plush-input h-9 w-full px-3 text-sm"
                   />
                 </Field>
                 <Field label="Tenant（Outlook 可选）">
@@ -308,7 +310,7 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
                     value={form.oauth_tenant}
                     onChange={(e) => set("oauth_tenant", e.target.value)}
                     placeholder="common / 租户 ID"
-                    className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                    className="plush-input h-9 w-full px-3 text-sm"
                   />
                 </Field>
               </div>
@@ -318,7 +320,7 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
                   value={form.oauth_client_secret}
                   onChange={(e) => set("oauth_client_secret", e.target.value)}
                   autoComplete="off"
-                  className="border-input bg-background h-9 w-full rounded-md border px-3 text-sm"
+                  className="plush-input h-9 w-full px-3 text-sm"
                 />
                 <p className="text-muted-foreground mt-1 text-xs">
                   桌面客户端为公开客户端，此值不视为用户机密。保存后在账户列表点击「授权」，
@@ -328,26 +330,26 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
             </>
           )}
 
-          <fieldset className="border-border rounded-md border p-3">
-            <legend className="px-1 text-xs font-medium">IMAP（接收）</legend>
+          <fieldset className="plush-panel-plain p-3">
+            <legend className="px-1 text-xs font-bold">IMAP（接收）</legend>
             <div className="grid grid-cols-[1fr_88px] gap-2">
               <input
                 value={form.imap_host}
                 onChange={(e) => set("imap_host", e.target.value)}
                 placeholder="imap.example.com"
-                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                className="plush-input h-9 px-3 text-sm"
               />
               <input
                 type="number"
                 value={form.imap_port}
                 onChange={(e) => set("imap_port", Number(e.target.value))}
-                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                className="plush-input h-9 px-3 text-sm"
               />
             </div>
             <select
               value={form.imap_encryption}
               onChange={(e) => set("imap_encryption", e.target.value)}
-              className="border-input bg-background mt-2 h-9 w-full rounded-md border px-3 text-sm"
+              className="plush-input mt-2 h-9 w-full px-3 text-sm"
             >
               {ENCRYPTION_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -357,26 +359,26 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
             </select>
           </fieldset>
 
-          <fieldset className="border-border rounded-md border p-3">
-            <legend className="px-1 text-xs font-medium">SMTP（发送）</legend>
+          <fieldset className="plush-panel-plain p-3">
+            <legend className="px-1 text-xs font-bold">SMTP（发送）</legend>
             <div className="grid grid-cols-[1fr_88px] gap-2">
               <input
                 value={form.smtp_host}
                 onChange={(e) => set("smtp_host", e.target.value)}
                 placeholder="smtp.example.com"
-                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                className="plush-input h-9 px-3 text-sm"
               />
               <input
                 type="number"
                 value={form.smtp_port}
                 onChange={(e) => set("smtp_port", Number(e.target.value))}
-                className="border-input bg-background h-9 rounded-md border px-3 text-sm"
+                className="plush-input h-9 px-3 text-sm"
               />
             </div>
             <select
               value={form.smtp_encryption}
               onChange={(e) => set("smtp_encryption", e.target.value)}
-              className="border-input bg-background mt-2 h-9 w-full rounded-md border px-3 text-sm"
+              className="plush-input mt-2 h-9 w-full px-3 text-sm"
             >
               {ENCRYPTION_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -393,7 +395,9 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
             <p
               className={cn(
                 "text-sm",
-                testMsg.ok ? "text-green-600" : "text-destructive",
+                testMsg.ok
+                  ? "text-[#4f7a63] dark:text-[#a6d8bd]"
+                  : "text-destructive",
               )}
             >
               {testMsg.ok ? "✓ " : "✕ "}
@@ -402,11 +406,11 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
           )}
         </div>
 
-        <div className="flex items-center justify-between gap-2 border-t px-6 py-4">
+        <div className="plush-seam-top relative flex items-center justify-between gap-2 px-6 py-4">
           <button
             onClick={() => void handleTest()}
             disabled={testing || saving}
-            className="border-input bg-background hover:bg-accent inline-flex h-9 items-center gap-2 rounded-md border px-4 text-sm font-medium disabled:opacity-50"
+            className="plush-btn plush-btn-soft h-9 px-4 text-sm"
           >
             {testing && <Loader2 className="size-4 animate-spin" />}
             测试连接
@@ -415,14 +419,14 @@ export function AccountForm({ presets, account, onClose, onSaved }: Props) {
             <button
               onClick={onClose}
               disabled={saving}
-              className="hover:bg-accent h-9 rounded-md px-4 text-sm"
+              className="plush-btn plush-btn-soft h-9 px-4 text-sm"
             >
               取消
             </button>
             <button
               onClick={() => void handleSave()}
               disabled={saving || testing}
-              className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-medium disabled:opacity-50"
+              className="plush-btn plush-btn-mint h-9 px-4 text-sm"
             >
               {saving && <Loader2 className="size-4 animate-spin" />}
               保存

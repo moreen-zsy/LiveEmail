@@ -162,22 +162,26 @@ export function MailList() {
   const allSelected = items.length > 0 && items.every((m) => selection.has(m.id));
 
   return (
-    <section className="flex w-[400px] shrink-0 flex-col border-r">
-      <div className="flex h-14 items-center gap-2 border-b px-3">
+    <section className="plush-panel flex w-[392px] shrink-0 flex-col overflow-hidden">
+      <div className="plush-seam-bottom relative flex h-14 items-center gap-2 px-3">
         <div className="relative flex-1">
-          <Mail className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-4" />
+          <span className="plush-icon plush-icon-mint pointer-events-none absolute top-1/2 left-1.5 size-6 -translate-y-1/2">
+            <Mail className="size-3.5" />
+          </span>
           <input
             id="mail-search"
             value={searchInput}
             onChange={(e) => setSearchInput(e.target.value)}
             placeholder="搜索主题、发件人、正文…"
-            className="border-input bg-background h-9 w-full rounded-md border pr-3 pl-8 text-sm"
+            className="plush-input h-9 w-full pr-3 pl-10 text-sm"
           />
         </div>
-        {isFetching && <Loader2 className="text-muted-foreground size-4 animate-spin" />}
+        {isFetching && (
+          <Loader2 className="text-muted-foreground size-4 shrink-0 animate-spin" />
+        )}
       </div>
 
-      <div className="flex items-center gap-1 border-b px-2 py-1.5">
+      <div className="flex items-center gap-1.5 px-3 py-2">
         <FilterChip active={unreadOnly} onClick={() => setUnreadOnly(!unreadOnly)}>
           未读
         </FilterChip>
@@ -190,15 +194,17 @@ export function MailList() {
         >
           附件
         </FilterChip>
-        <span className="text-muted-foreground ml-auto pr-1 text-xs">
+        <span className="plush-tag plush-tag-cream ml-auto mr-1 tabular-nums">
           {total} 封
         </span>
       </div>
 
       {selection.size > 0 ? (
-        <div className="bg-accent/60 flex items-center gap-1 border-b px-2 py-1.5 text-sm">
-          <span className="px-1 text-xs">已选 {selection.size} 封</span>
-          <div className="ml-auto flex items-center gap-0.5">
+        <div className="plush-seam-bottom relative flex items-center gap-1 px-3 py-2 text-sm">
+          <span className="plush-tag plush-tag-pink px-2">
+            已选 {selection.size} 封
+          </span>
+          <div className="ml-auto flex items-center gap-1">
             <IconBtn title="归档" onClick={() => void runMove("archive")}>
               <Archive className="size-4" />
             </IconBtn>
@@ -217,16 +223,13 @@ export function MailList() {
             <IconBtn title="星标" onClick={() => void runFlags(undefined, true)}>
               <Star className="size-4" />
             </IconBtn>
-            <button
-              onClick={clearSelection}
-              className="text-muted-foreground ml-1 px-2 text-xs hover:underline"
-            >
+            <button onClick={clearSelection} className="plush-chip ml-1">
               取消
             </button>
           </div>
         </div>
       ) : (
-        <div className="flex items-center gap-2 border-b px-3 py-1.5">
+        <div className="plush-seam-bottom relative flex items-center gap-2 px-3 py-2">
           <input
             type="checkbox"
             checked={allSelected}
@@ -234,14 +237,14 @@ export function MailList() {
               if (allSelected) clearSelection();
               else setSelection(items.map((m) => m.id));
             }}
-            className="size-3.5 accent-current"
+            className="size-3.5 accent-[#a8d8c0]"
           />
           <span className="text-muted-foreground text-xs">全选</span>
           {busy && <Loader2 className="size-3.5 animate-spin" />}
         </div>
       )}
 
-      <div ref={parentRef} className="min-h-0 flex-1 overflow-y-auto">
+      <div ref={parentRef} className="min-h-0 flex-1 overflow-y-auto py-1">
         {isLoading ? (
           <div className="text-muted-foreground flex items-center gap-2 p-6 text-sm">
             <Loader2 className="size-4 animate-spin" />
@@ -306,9 +309,9 @@ function MessageRow({
     <div
       onClick={onOpen}
       className={cn(
-        "flex h-full cursor-pointer gap-2 border-b px-3 py-2 transition-colors",
-        active ? "bg-accent" : "hover:bg-accent/40",
-        !message.is_read && "bg-primary/[0.03]",
+        "plush-patch mail-row flex cursor-pointer gap-2 px-3 py-2",
+        active && "is-active",
+        !message.is_read && !active && "mail-row-unread",
       )}
     >
       <div className="flex items-start pt-1">
@@ -317,24 +320,22 @@ function MessageRow({
           checked={checked}
           onChange={onToggle}
           onClick={(e) => e.stopPropagation()}
-          className="size-3.5 accent-current"
+          className="size-3.5 accent-[#a8d8c0]"
         />
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-1.5">
-          {!message.is_read && (
-            <span className="bg-primary size-1.5 shrink-0 rounded-full" />
-          )}
+          {!message.is_read && <span className="pixel-dot" />}
           <span
             className={cn(
               "truncate text-sm",
-              message.is_read ? "font-normal" : "font-semibold",
+              message.is_read ? "font-normal" : "font-bold",
             )}
           >
             {senderLabel(message.from_name, message.from_addr)}
           </span>
           {message.is_flagged && (
-            <Flag className="size-3 shrink-0 fill-amber-400 text-amber-500" />
+            <Flag className="size-3 shrink-0 fill-[var(--plush-gold)] text-[var(--plush-gold-deep)]" />
           )}
           {message.has_attachment && (
             <Paperclip className="text-muted-foreground size-3 shrink-0" />
@@ -346,7 +347,7 @@ function MessageRow({
         <div
           className={cn(
             "truncate text-sm",
-            message.is_read ? "" : "font-medium",
+            message.is_read ? "" : "font-semibold",
           )}
         >
           {message.subject || "(无主题)"}
@@ -354,7 +355,7 @@ function MessageRow({
         <div className="text-muted-foreground flex items-center gap-2 text-xs">
           <span className="truncate">{message.preview || "—"}</span>
           {showAccount && (
-            <span className="ml-auto shrink-0 rounded bg-secondary px-1 text-[10px]">
+            <span className="plush-tag plush-tag-cream ml-auto shrink-0 px-1">
               {message.account_email}
             </span>
           )}
@@ -374,15 +375,7 @@ function FilterChip({
   children: React.ReactNode;
 }) {
   return (
-    <button
-      onClick={onClick}
-      className={cn(
-        "rounded-full border px-2.5 py-0.5 text-xs transition-colors",
-        active
-          ? "bg-primary text-primary-foreground border-primary"
-          : "text-muted-foreground hover:bg-accent",
-      )}
-    >
+    <button onClick={onClick} className={cn("plush-chip", active && "is-active")}>
       {children}
     </button>
   );
@@ -398,11 +391,7 @@ function IconBtn({
   children: React.ReactNode;
 }) {
   return (
-    <button
-      title={title}
-      onClick={onClick}
-      className="hover:bg-background inline-flex size-7 items-center justify-center rounded"
-    >
+    <button title={title} onClick={onClick} className="plush-icon-btn size-7">
       {children}
     </button>
   );
@@ -411,12 +400,14 @@ function IconBtn({
 function EmptyList({ searching }: { searching: boolean }) {
   return (
     <div className="flex flex-col items-center gap-2 px-6 py-16 text-center">
-      <Inbox className="text-muted-foreground size-8" />
-      <p className="text-sm font-medium">
+      <span className="plush-icon plush-icon-taro mb-1 size-12">
+        <Inbox className="size-5" />
+      </span>
+      <p className="plush-embroidery text-sm font-bold">
         {searching ? "没有匹配的邮件" : "这里还没有邮件"}
       </p>
       <p className="text-muted-foreground text-xs">
-        {searching ? "换个关键词，或清除筛选条件" : "点击右上角同步按钮拉取邮件"}
+        {searching ? "换个关键词，或清除筛选条件" : "点击左上角同步按钮拉取邮件"}
       </p>
     </div>
   );

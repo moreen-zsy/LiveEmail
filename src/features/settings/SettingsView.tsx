@@ -146,9 +146,9 @@ export function SettingsView() {
   }
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-3xl flex-col gap-6 overflow-y-auto px-8 py-6">
+    <div className="mx-auto flex h-full w-full max-w-3xl flex-col gap-6 overflow-y-auto px-8 py-8">
       <div>
-        <h1 className="text-xl font-semibold">设置</h1>
+        <h1 className="plush-embroidery text-4xl">设置</h1>
         <p className="text-muted-foreground text-sm">
           外观、通知、存储与发送队列
         </p>
@@ -159,7 +159,7 @@ export function SettingsView() {
           <select
             value={form.theme}
             onChange={(e) => set("theme", e.target.value)}
-            className="border-input bg-background h-8 w-44 rounded-md border px-2 text-sm"
+            className="plush-input h-8 w-44 px-2 text-sm"
           >
             <option value="system">跟随系统</option>
             <option value="light">浅色</option>
@@ -170,7 +170,7 @@ export function SettingsView() {
           <select
             value={form.font_size}
             onChange={(e) => set("font_size", e.target.value)}
-            className="border-input bg-background h-8 w-44 rounded-md border px-2 text-sm"
+            className="plush-input h-8 w-44 px-2 text-sm"
           >
             <option value="sm">小</option>
             <option value="md">标准</option>
@@ -181,7 +181,7 @@ export function SettingsView() {
           <select
             value={form.sync_interval_secs}
             onChange={(e) => set("sync_interval_secs", Number(e.target.value))}
-            className="border-input bg-background h-8 w-44 rounded-md border px-2 text-sm"
+            className="plush-input h-8 w-44 px-2 text-sm"
           >
             <option value={60}>1 分钟</option>
             <option value={300}>5 分钟</option>
@@ -195,7 +195,7 @@ export function SettingsView() {
             onChange={(e) => set("signature", e.target.value)}
             rows={3}
             placeholder="写新邮件时自动插入"
-            className="border-input bg-background w-full max-w-md rounded-md border px-2 py-1.5 text-sm"
+            className="plush-textarea w-full max-w-md px-2 py-1.5 text-sm"
           />
         </Row>
       </Section>
@@ -222,7 +222,7 @@ export function SettingsView() {
         <button
           onClick={() => void save()}
           disabled={saving}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-medium disabled:opacity-50"
+          className="plush-btn plush-btn-mint h-9 px-4 text-sm"
         >
           {saving ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           保存设置
@@ -230,7 +230,7 @@ export function SettingsView() {
       </div>
 
       <Section title="存储管理">
-        <div className="text-muted-foreground grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
           <Stat label="数据库" value={formatBytes(stats?.db_bytes ?? 0)} />
           <Stat label="附件缓存" value={formatBytes(stats?.attachments_bytes ?? 0)} />
           <Stat label="缓存邮件" value={`${stats?.message_count ?? 0} 封`} />
@@ -239,21 +239,21 @@ export function SettingsView() {
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             onClick={() => void refetchStats()}
-            className="border-input bg-background hover:bg-accent inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm"
+            className="plush-btn plush-btn-soft h-8 px-3 text-xs"
           >
             <RefreshCw className="size-3.5" />
             刷新统计
           </button>
           <button
             onClick={() => void clearCache("attachments")}
-            className="border-input bg-background hover:bg-accent inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm"
+            className="plush-btn plush-btn-soft h-8 px-3 text-xs"
           >
             <Trash2 className="size-3.5" />
             清理附件缓存
           </button>
           <button
             onClick={() => void clearCache("messages")}
-            className="border-destructive/40 text-destructive hover:bg-destructive/10 inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm"
+            className="plush-btn plush-btn-danger h-8 px-3 text-xs"
           >
             <Trash2 className="size-3.5" />
             清理全部邮件缓存
@@ -265,7 +265,7 @@ export function SettingsView() {
         {!outbox || outbox.length === 0 ? (
           <p className="text-muted-foreground text-sm">没有待重试的邮件</p>
         ) : (
-          <ul className="divide-y">
+          <ul className="divide-y divide-dashed divide-[var(--plush-seam)]">
             {outbox.map((item) => (
               <li key={item.id} className="flex items-center gap-3 py-2">
                 <div className="min-w-0 flex-1">
@@ -284,13 +284,13 @@ export function SettingsView() {
                 </div>
                 <button
                   onClick={() => void retryOutbox(item.id)}
-                  className="border-input bg-background hover:bg-accent inline-flex h-8 items-center rounded-md border px-3 text-xs"
+                  className="plush-btn plush-btn-soft h-8 px-3 text-xs"
                 >
                   重试
                 </button>
                 <button
                   onClick={() => void removeOutbox(item.id)}
-                  className="text-destructive hover:bg-destructive/10 inline-flex size-8 items-center justify-center rounded"
+                  className="plush-icon-btn size-8 text-destructive"
                   aria-label="移除"
                 >
                   <Trash2 className="size-3.5" />
@@ -305,7 +305,7 @@ export function SettingsView() {
         <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
           {SHORTCUTS.map(([key, label]) => (
             <div key={key} className="flex items-center gap-2">
-              <kbd className="bg-secondary rounded px-1.5 py-0.5 font-mono text-xs">{key}</kbd>
+              <kbd className="plush-tag plush-tag-cream font-latin">{key}</kbd>
               <span className="text-muted-foreground text-xs">{label}</span>
             </div>
           ))}
@@ -327,7 +327,7 @@ export function SettingsView() {
           <button
             onClick={() => void checkUpdate()}
             disabled={checkingUpdate || !isTauri()}
-            className="border-input bg-background hover:bg-accent inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm disabled:opacity-50"
+            className="plush-btn plush-btn-soft h-8 px-3 text-sm"
           >
             {checkingUpdate ? (
               <Loader2 className="size-3.5 animate-spin" />
@@ -349,8 +349,11 @@ export function SettingsView() {
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <section className="bg-card rounded-xl border px-5 py-4 shadow-sm">
-      <h2 className="mb-3 text-sm font-semibold">{title}</h2>
+    <section className="plush-panel-plain px-5 py-4">
+      <h2 className="plush-embroidery mb-3 flex items-center gap-2 text-sm">
+        <span className="pixel-dot" />
+        {title}
+      </h2>
       <div className="flex flex-col gap-3">{children}</div>
     </section>
   );
@@ -381,7 +384,7 @@ function Toggle({
         type="checkbox"
         checked={checked}
         onChange={(e) => onChange(e.target.checked)}
-        className="size-4 accent-current"
+        className="size-4"
       />
     </label>
   );
@@ -389,9 +392,9 @@ function Toggle({
 
 function Stat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="bg-secondary/50 rounded-lg px-3 py-2">
-      <div className="text-xs">{label}</div>
-      <div className="font-medium">{value}</div>
+    <div className="plush-patch px-3 py-2">
+      <div className="text-muted-foreground text-xs">{label}</div>
+      <div className="font-bold">{value}</div>
     </div>
   );
 }

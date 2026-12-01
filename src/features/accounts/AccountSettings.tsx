@@ -142,25 +142,26 @@ export function AccountSettings() {
   };
 
   return (
-    <div className="mx-auto flex h-full w-full max-w-3xl flex-col gap-6 px-8 py-6">
+    <div className="mx-auto flex h-full w-full max-w-3xl flex-col gap-6 px-8 py-8">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-semibold">账户</h1>
+          <h1 className="plush-embroidery text-4xl">账户</h1>
           <p className="text-muted-foreground text-sm">
             管理你的邮箱账户（IMAP / SMTP）
           </p>
         </div>
         <button
           onClick={() => setDialog({ kind: "create" })}
-          className="bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-9 items-center gap-2 rounded-md px-4 text-sm font-medium"
+          className="plush-btn plush-btn-mint h-10 px-4 text-sm"
         >
           <Plus className="size-4" />
           添加账户
+          <span className="plush-button-deco ml-1" aria-hidden />
         </button>
       </div>
 
       {error && (
-        <div className="text-destructive border-destructive/30 bg-destructive/10 rounded-md border px-4 py-3 text-sm">
+        <div className="plush-panel-plain border-[var(--plush-rose)] px-4 py-3 text-sm text-destructive">
           {error}
         </div>
       )}
@@ -171,15 +172,17 @@ export function AccountSettings() {
           正在加载账户…
         </div>
       ) : accounts.length === 0 ? (
-        <div className="border-border flex flex-col items-center gap-3 rounded-xl border border-dashed px-6 py-16 text-center">
-          <Mail className="text-muted-foreground size-8" />
-          <p className="font-medium">还没有添加账户</p>
+        <div className="plush-panel-plain flex flex-col items-center gap-3 border-dashed px-6 py-16 text-center">
+          <span className="plush-icon plush-icon-taro size-14">
+            <Mail className="size-6" />
+          </span>
+          <p className="plush-embroidery text-2xl">还没有添加账户</p>
           <p className="text-muted-foreground text-sm">
             支持 Gmail、Outlook、QQ、163 及自定义 IMAP/SMTP 服务
           </p>
           <button
             onClick={() => setDialog({ kind: "create" })}
-            className="border-input bg-background hover:bg-accent mt-2 inline-flex h-9 items-center gap-2 rounded-md border px-4 text-sm font-medium"
+            className="plush-btn plush-btn-soft mt-2 h-9 px-4 text-sm"
           >
             <Plus className="size-4" />
             添加第一个账户
@@ -188,21 +191,16 @@ export function AccountSettings() {
       ) : (
         <ul className="flex flex-col gap-3">
           {accounts.map((account) => (
-            <li
-              key={account.id}
-              className="bg-card rounded-xl border py-4 shadow-sm"
-            >
-              <div className="flex items-center justify-between gap-4 px-5">
+            <li key={account.id} className="plush-patch px-5 py-4">
+              <div className="flex items-center justify-between gap-4">
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="truncate font-medium">{account.email}</span>
-                    <span className="bg-secondary text-secondary-foreground rounded px-1.5 py-0.5 text-xs">
+                    <span className="truncate font-bold">{account.email}</span>
+                    <span className="plush-tag plush-tag-taro">
                       {account.provider}
                     </span>
                     {account.is_default && (
-                      <span className="bg-primary text-primary-foreground rounded px-1.5 py-0.5 text-xs">
-                        默认
-                      </span>
+                      <span className="plush-tag plush-tag-pink">默认</span>
                     )}
                   </div>
                   <p className="text-muted-foreground truncate text-sm">
@@ -213,7 +211,9 @@ export function AccountSettings() {
                     <p
                       className={cn(
                         "mt-1 text-xs",
-                        testResult.ok ? "text-green-600" : "text-destructive",
+                        testResult.ok
+                          ? "text-[#4f7a63] dark:text-[#a6d8bd]"
+                          : "text-destructive",
                       )}
                     >
                       {testResult.ok ? "✓ " : "✕ "}
@@ -225,7 +225,7 @@ export function AccountSettings() {
                   {!account.is_default && (
                     <button
                       onClick={() => void handleSetDefault(account)}
-                      className="border-input bg-background hover:bg-accent inline-flex size-8 items-center justify-center rounded-md border"
+                      className="plush-icon-btn size-8"
                       aria-label="设为默认账户"
                       title="设为默认账户"
                     >
@@ -235,7 +235,7 @@ export function AccountSettings() {
                   <button
                     onClick={() => void handleSync(account)}
                     disabled={syncingId === account.id}
-                    className="border-input bg-background hover:bg-accent inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm disabled:opacity-50"
+                    className="plush-btn plush-btn-soft h-8 px-3 text-sm"
                   >
                     {syncingId === account.id ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -248,7 +248,7 @@ export function AccountSettings() {
                     <button
                       onClick={() => void handleAuthorize(account)}
                       disabled={authorizingId === account.id}
-                      className="border-input bg-background hover:bg-accent inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm disabled:opacity-50"
+                      className="plush-btn plush-btn-soft h-8 px-3 text-sm"
                     >
                       {authorizingId === account.id ? (
                         <Loader2 className="size-3.5 animate-spin" />
@@ -261,7 +261,7 @@ export function AccountSettings() {
                   <button
                     onClick={() => void handleTest(account)}
                     disabled={testingId === account.id}
-                    className="border-input bg-background hover:bg-accent inline-flex h-8 items-center gap-1.5 rounded-md border px-3 text-sm disabled:opacity-50"
+                    className="plush-btn plush-btn-soft h-8 px-3 text-sm"
                   >
                     {testingId === account.id ? (
                       <Loader2 className="size-3.5 animate-spin" />
@@ -272,14 +272,14 @@ export function AccountSettings() {
                   </button>
                   <button
                     onClick={() => setDialog({ kind: "edit", account })}
-                    className="border-input bg-background hover:bg-accent inline-flex size-8 items-center justify-center rounded-md border"
+                    className="plush-icon-btn size-8"
                     aria-label="编辑"
                   >
                     <Pencil className="size-3.5" />
                   </button>
                   <button
                     onClick={() => void handleDelete(account)}
-                    className="text-destructive hover:bg-destructive/10 inline-flex size-8 items-center justify-center rounded-md"
+                    className="plush-icon-btn size-8 text-destructive"
                     aria-label="删除"
                   >
                     <Trash2 className="size-3.5" />

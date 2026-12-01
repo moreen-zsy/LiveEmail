@@ -3,75 +3,187 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * LiveEmail 16 位像素视觉系统
+ * 粗犷像素风景 + 温暖羊皮纸 + 硕大方块显示字体
+ * 关键原则：
+ *   1. 所有面板是带油墨描边的羊皮纸，使用硬边偏移阴影，不做模糊投影；
+ *   2. 控件是直角方块，按下时整体位移，像老式游戏 UI；
+ *   3. 显示字体使用 12px 点阵中文像素字，大字号按 12 的倍数取；
+ *   4. 背景是一幅会呼吸的像素山景，深色模式切换为月光夜景。
+ */
+
+@font-face {
+  font-family: "Fusion Pixel 12px";
+  src: url("/fonts/fusion-pixel-12px-zh_hans.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Silkscreen";
+  src: url("/fonts/Silkscreen-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Silkscreen";
+  src: url("/fonts/Silkscreen-Bold.ttf") format("truetype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
 :root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.646 0.222 41.116);
-  --chart-2: oklch(0.6 0.118 184.704);
-  --chart-3: oklch(0.398 0.07 227.392);
-  --chart-4: oklch(0.828 0.189 84.429);
-  --chart-5: oklch(0.769 0.188 70.08);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
+  --radius: 0;
+
+  /* 羊皮纸与油墨 */
+  --plush-cream: #d9c08d;
+  --plush-cream-deep: #c6a974;
+  --plush-cream-light: #fdf4dc;
+  --plush-card: #f5e7c8;
+  --plush-ink: #33261a;
+  --plush-ink-soft: #7d6547;
+  --plush-thread: #fbf1d8;
+  --plush-seam: #b5915f;
+  --plush-input-bg: #fcf3dd;
+  --plush-badge-bg: #f8ecd0;
+
+  /* 像素调色板 */
+  --plush-mint: #7d9451;
+  --plush-mint-soft: #c7cf9d;
+  --plush-pink: #c4663f;
+  --plush-pink-soft: #ecc9a8;
+  --plush-taro: #62788f;
+  --plush-taro-soft: #c6cdc7;
+  --plush-gold: #dfae4f;
+  --plush-gold-deep: #a4752a;
+  --plush-rose: #a94a32;
+  --plush-on-accent: #1f1710;
+
+  /* 硬边阴影与纸纹 */
+  --plush-shadow: #392916;
+  --plush-bevel-hi: rgba(255, 250, 232, 0.75);
+  --plush-bevel-lo: rgba(70, 48, 24, 0.28);
+
+  --pixel-dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='2' height='2' x='0' y='0' fill='%2333261a' fill-opacity='0.055'/%3E%3Crect width='2' height='2' x='4' y='4' fill='%2333261a' fill-opacity='0.045'/%3E%3C/svg%3E");
+  --pixel-fiber:
+    repeating-linear-gradient(
+      0deg,
+      rgba(112, 78, 40, 0.035) 0 1px,
+      transparent 1px 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 252, 240, 0.05) 0 1px,
+      transparent 1px 6px
+    );
+
+  /* shadcn 语义变量 */
+  --background: var(--plush-cream);
+  --foreground: var(--plush-ink);
+  --card: var(--plush-card);
+  --card-foreground: var(--plush-ink);
+  --popover: var(--plush-card);
+  --popover-foreground: var(--plush-ink);
+  --primary: var(--plush-mint);
+  --primary-foreground: var(--plush-on-accent);
+  --secondary: var(--plush-pink-soft);
+  --secondary-foreground: var(--plush-ink);
+  --muted: var(--plush-cream-deep);
+  --muted-foreground: var(--plush-ink-soft);
+  --accent: var(--plush-taro-soft);
+  --accent-foreground: var(--plush-ink);
+  --destructive: var(--plush-rose);
+  --destructive-foreground: var(--plush-cream-light);
+  --border: var(--plush-seam);
+  --input: var(--plush-seam);
+  --ring: var(--plush-gold);
+  --chart-1: #7d9451;
+  --chart-2: #c4663f;
+  --chart-3: #62788f;
+  --chart-4: #dfae4f;
+  --chart-5: #a94a32;
+  --sidebar: var(--plush-cream-deep);
+  --sidebar-foreground: var(--plush-ink);
+  --sidebar-primary: var(--plush-mint);
+  --sidebar-primary-foreground: var(--plush-on-accent);
+  --sidebar-accent: var(--plush-gold);
+  --sidebar-accent-foreground: var(--plush-ink);
+  --sidebar-border: var(--plush-seam);
+  --sidebar-ring: var(--plush-gold);
 }
 
 .dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --destructive-foreground: oklch(0.985 0 0);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.488 0.243 264.376);
-  --chart-2: oklch(0.696 0.17 162.48);
-  --chart-3: oklch(0.769 0.188 70.08);
-  --chart-4: oklch(0.627 0.265 303.9);
-  --chart-5: oklch(0.645 0.246 16.439);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  --plush-cream: #1d1812;
+  --plush-cream-deep: #14100b;
+  --plush-cream-light: #3c3023;
+  --plush-card: #2b2318;
+  --plush-ink: #f2e3c2;
+  --plush-ink-soft: #b6a17e;
+  --plush-thread: #221a12;
+  --plush-seam: #5c4b34;
+  --plush-input-bg: #211a12;
+  --plush-badge-bg: #3a2e20;
+
+  --plush-mint: #93aa62;
+  --plush-mint-soft: #414b31;
+  --plush-pink: #cf7a52;
+  --plush-pink-soft: #4b3427;
+  --plush-taro: #8b9db3;
+  --plush-taro-soft: #333b45;
+  --plush-gold: #e2b45c;
+  --plush-gold-deep: #c08f3c;
+  --plush-rose: #d98a67;
+  --plush-on-accent: #17110a;
+
+  --plush-shadow: #080609;
+  --plush-bevel-hi: rgba(255, 240, 205, 0.14);
+  --plush-bevel-lo: rgba(0, 0, 0, 0.42);
+
+  --pixel-dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='8'%3E%3Crect width='2' height='2' x='0' y='0' fill='%23f2e3c2' fill-opacity='0.045'/%3E%3Crect width='2' height='2' x='4' y='4' fill='%23f2e3c2' fill-opacity='0.035'/%3E%3C/svg%3E");
+  --pixel-fiber:
+    repeating-linear-gradient(
+      0deg,
+      rgba(0, 0, 0, 0.14) 0 1px,
+      transparent 1px 4px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(242, 227, 194, 0.03) 0 1px,
+      transparent 1px 6px
+    );
+
+  --background: var(--plush-cream);
+  --foreground: var(--plush-ink);
+  --card: var(--plush-card);
+  --card-foreground: var(--plush-ink);
+  --popover: var(--plush-card);
+  --popover-foreground: var(--plush-ink);
+  --primary: var(--plush-mint);
+  --primary-foreground: var(--plush-on-accent);
+  --secondary: var(--plush-pink-soft);
+  --secondary-foreground: var(--plush-ink);
+  --muted: var(--plush-cream-deep);
+  --muted-foreground: var(--plush-ink-soft);
+  --accent: var(--plush-taro-soft);
+  --accent-foreground: var(--plush-ink);
+  --destructive: var(--plush-rose);
+  --destructive-foreground: var(--plush-cream-light);
+  --border: var(--plush-seam);
+  --input: var(--plush-seam);
+  --ring: var(--plush-gold);
+  --sidebar: var(--plush-cream-deep);
+  --sidebar-foreground: var(--plush-ink);
+  --sidebar-primary: var(--plush-mint);
+  --sidebar-primary-foreground: var(--plush-on-accent);
+  --sidebar-accent: var(--plush-gold);
+  --sidebar-accent-foreground: var(--plush-ink);
+  --sidebar-border: var(--plush-seam);
+  --sidebar-ring: var(--plush-gold);
 }
 
 @theme inline {
@@ -107,10 +219,38 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --color-plush-cream: var(--plush-cream);
+  --color-plush-cream-deep: var(--plush-cream-deep);
+  --color-plush-card: var(--plush-card);
+  --color-plush-mint: var(--plush-mint);
+  --color-plush-mint-soft: var(--plush-mint-soft);
+  --color-plush-pink: var(--plush-pink);
+  --color-plush-pink-soft: var(--plush-pink-soft);
+  --color-plush-taro: var(--plush-taro);
+  --color-plush-taro-soft: var(--plush-taro-soft);
+  --color-plush-ink: var(--plush-ink);
+  --color-plush-ink-soft: var(--plush-ink-soft);
+  --color-plush-seam: var(--plush-seam);
+  --color-plush-gold: var(--plush-gold);
+
+  --font-pixel:
+    "Fusion Pixel 12px", "Silkscreen", "Microsoft YaHei UI", "PingFang SC",
+    "SimHei", monospace;
+  --font-display:
+    "Fusion Pixel 12px", "Silkscreen", "Microsoft YaHei UI", "PingFang SC",
+    "SimHei", monospace;
+  --font-latin: "Silkscreen", "Fusion Pixel 12px", monospace;
+  --font-sans:
+    "Microsoft YaHei UI", "PingFang SC", "Noto Sans SC", "Segoe UI",
+    system-ui, sans-serif;
+
+  /* 像素字体在 12px 的整数倍下最锐利，界面正文统一 12px */
+  --text-sm: 0.75rem;
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
 }
 
 @layer base {
@@ -122,26 +262,751 @@
   #root {
     height: 100%;
   }
+  html {
+    font-family: var(--font-pixel);
+  }
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
+  }
+
+  /* 像素复选框 */
+  input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 0.95rem;
+    height: 0.95rem;
+    flex: none;
+    border-radius: 0;
+    background-color: var(--plush-input-bg);
+    border: 2px solid color-mix(in srgb, var(--plush-ink) 72%, transparent);
+    box-shadow: inset 2px 2px 0 color-mix(in srgb, var(--plush-ink) 12%, transparent);
+    cursor: pointer;
+    transition:
+      background-color 0.1s steps(2),
+      border-color 0.1s steps(2);
+  }
+  input[type="checkbox"]::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    clip-path: polygon(
+      14% 52%,
+      0 66%,
+      40% 100%,
+      100% 22%,
+      84% 8%,
+      38% 72%
+    );
+    background: var(--plush-cream-light);
+    transform: scale(0);
+    transition: transform 0.08s steps(2);
+  }
+  input[type="checkbox"]:checked {
+    background-color: var(--plush-mint);
+    border-color: var(--plush-ink);
+  }
+  input[type="checkbox"]:checked::before {
+    transform: scale(1);
+  }
+  input[type="checkbox"]:focus-visible {
+    outline: 2px dashed var(--plush-gold);
+    outline-offset: 2px;
+  }
+
   body {
     @apply bg-background text-foreground;
     margin: 0;
+    font-family: var(--font-pixel);
+    /* 像素字体只有单一字重，禁用伪粗体以保持笔画锐利 */
+    font-synthesis-weight: none;
+    background-color: #2b5262;
+    background-image: url("./assets/pixel-landscape.svg");
+    background-size: cover;
+    background-position: center bottom;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  .dark body {
+    background-color: #0b1220;
+    background-image: url("./assets/pixel-landscape-night.svg");
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--plush-gold) 55%, transparent);
+    color: var(--plush-ink);
+  }
+
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--plush-seam) 85%, transparent) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--plush-seam);
+    border: 3px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--plush-ink-soft);
+    border: 3px solid transparent;
+    background-clip: content-box;
   }
 }
 
+/* ---------------------------------------------------------------
+ * 像素设计系统基础类
+ * ------------------------------------------------------------- */
+
+/* 应用外壳：一幅完整的 16 位风景画 */
+.app-plush {
+  background-color: #2b5262;
+  background-image: url("./assets/pixel-landscape.svg");
+  background-size: cover;
+  background-position: center bottom;
+  background-repeat: no-repeat;
+}
+
+.dark .app-plush {
+  background-color: #0b1220;
+  background-image: url("./assets/pixel-landscape-night.svg");
+}
+
+/* 羊皮纸面板：油墨描边 + 内凹斜面 + 硬边投影 */
+.plush-panel {
+  position: relative;
+  isolation: isolate;
+  border-radius: 0;
+  border: 2px solid var(--plush-ink);
+  background-color: var(--plush-card);
+  background-image: var(--pixel-dither), var(--pixel-fiber),
+    linear-gradient(
+      180deg,
+      var(--plush-cream-light) 0%,
+      var(--plush-card) 55%,
+      color-mix(in srgb, var(--plush-card) 82%, var(--plush-cream-deep)) 100%
+    );
+  box-shadow:
+    inset 2px 2px 0 var(--plush-bevel-hi),
+    inset -2px -2px 0 var(--plush-bevel-lo),
+    4px 4px 0 var(--plush-shadow);
+}
+
+/* 面板内的一圈细油墨线，像旧信纸的印刷框 */
+.plush-panel::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid color-mix(in srgb, var(--plush-ink) 20%, transparent);
+  pointer-events: none;
+}
+
+/* 压进纸面的内嵌区域 */
+.plush-panel-plain {
+  position: relative;
+  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--plush-ink) 38%, transparent);
+  background-color: color-mix(in srgb, var(--plush-cream-light) 55%, var(--plush-card));
+  background-image: var(--pixel-dither), var(--pixel-fiber);
+  box-shadow:
+    inset 2px 2px 0 color-mix(in srgb, var(--plush-ink) 8%, transparent),
+    inset -2px -2px 0 color-mix(in srgb, #fffaf0 32%, transparent);
+}
+
+/* 独立纸片：列表项、邮件行、账户卡 */
+.plush-patch {
+  position: relative;
+  border-radius: 0;
+  border: 1px solid color-mix(in srgb, var(--plush-ink) 34%, transparent);
+  background-color: color-mix(in srgb, var(--plush-cream-light) 62%, var(--plush-card));
+  background-image: var(--pixel-dither);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--plush-shadow) 62%, transparent);
+  transition:
+    background-color 0.12s steps(2),
+    transform 0.08s steps(2),
+    box-shadow 0.08s steps(2);
+}
+
+.plush-patch:hover {
+  background-color: var(--plush-cream-light);
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--plush-shadow) 68%, transparent);
+}
+
+.plush-patch.is-active {
+  border-color: var(--plush-ink);
+  background-color: color-mix(
+    in srgb,
+    var(--plush-gold) 44%,
+    var(--plush-cream-light)
+  );
+  box-shadow:
+    inset 4px 0 0 var(--plush-ink),
+    2px 2px 0 var(--plush-shadow);
+}
+
+/* 虚拟列表中的邮件纸片 */
+.mail-row {
+  height: calc(100% - 6px);
+  margin: 3px 6px;
+}
+
+.mail-row-unread {
+  border-color: color-mix(in srgb, var(--plush-ink) 46%, transparent);
+  background-color: color-mix(
+    in srgb,
+    var(--plush-gold) 13%,
+    var(--plush-cream-light)
+  );
+  box-shadow:
+    inset 3px 0 0 var(--plush-gold-deep),
+    2px 2px 0 color-mix(in srgb, var(--plush-shadow) 62%, transparent);
+}
+
+.mail-row-unread:hover {
+  background-color: color-mix(
+    in srgb,
+    var(--plush-gold) 20%,
+    var(--plush-cream-light)
+  );
+}
+
+/* 像素图标章：方块 + 油墨描边 + 硬边阴影 */
+.plush-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 2px;
+  color: var(--plush-ink);
+  background-color: var(--plush-badge-bg);
+  border: 2px solid color-mix(in srgb, var(--plush-ink) 78%, transparent);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--plush-shadow) 70%, transparent);
+}
+
+.plush-icon-mint {
+  background-color: var(--plush-mint);
+  border-color: var(--plush-ink);
+  color: var(--plush-on-accent);
+}
+.plush-icon-pink {
+  background-color: var(--plush-pink);
+  border-color: var(--plush-ink);
+  color: var(--plush-cream-light);
+}
+.plush-icon-taro {
+  background-color: var(--plush-taro);
+  border-color: var(--plush-ink);
+  color: var(--plush-cream-light);
+}
+.plush-icon-gold {
+  background-color: var(--plush-gold);
+  border-color: var(--plush-ink);
+  color: var(--plush-ink);
+}
+
+/* 关键图标：更大的硬阴影，像游戏里的道具格 */
+.plush-doll {
+  position: relative;
+  isolation: isolate;
+  border-radius: 2px;
+  box-shadow: 3px 3px 0 var(--plush-shadow);
+}
+
+/* 像素按钮：直角、厚描边、按下整体位移 */
+.plush-btn {
+  --btn-side: var(--plush-shadow);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0;
+  border: 2px solid var(--plush-ink);
+  color: var(--plush-ink);
+  font-family: var(--font-display);
+  font-synthesis-weight: none;
+  letter-spacing: 0.04em;
+  background-color: var(--plush-cream-light);
+  background-image: var(--pixel-dither);
+  box-shadow: 3px 3px 0 var(--btn-side);
+  transition:
+    transform 0.08s steps(2),
+    box-shadow 0.08s steps(2),
+    background-color 0.12s steps(2);
+}
+
+.plush-btn:hover:not(:disabled) {
+  transform: translate(-1px, -1px);
+  box-shadow: 4px 4px 0 var(--btn-side);
+}
+
+.plush-btn:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: 1px 1px 0 var(--btn-side);
+}
+
+.plush-btn:focus-visible {
+  outline: 2px dashed var(--plush-gold);
+  outline-offset: 2px;
+}
+
+.plush-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.plush-btn-mint {
+  background-color: var(--plush-mint);
+  color: var(--plush-on-accent);
+  --btn-side: color-mix(in srgb, var(--plush-mint) 48%, var(--plush-ink));
+}
+
+.plush-btn-pink {
+  background-color: var(--plush-pink);
+  color: var(--plush-cream-light);
+  --btn-side: color-mix(in srgb, var(--plush-pink) 44%, var(--plush-ink));
+}
+
+.plush-btn-taro {
+  background-color: var(--plush-taro);
+  color: var(--plush-cream-light);
+  --btn-side: color-mix(in srgb, var(--plush-taro) 44%, var(--plush-ink));
+}
+
+.plush-btn-soft {
+  background-color: color-mix(in srgb, var(--plush-cream-light) 72%, transparent);
+  border-style: dashed;
+  border-color: color-mix(in srgb, var(--plush-ink) 48%, transparent);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--plush-shadow) 62%, transparent);
+  --btn-side: color-mix(in srgb, var(--plush-shadow) 62%, transparent);
+}
+
+.plush-btn-danger {
+  color: var(--plush-rose);
+  background-color: color-mix(in srgb, var(--plush-rose) 12%, var(--plush-cream-light));
+  border-color: var(--plush-rose);
+  --btn-side: color-mix(in srgb, var(--plush-rose) 55%, var(--plush-ink));
+}
+
+/* 方形工具按钮 */
+.plush-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0;
+  color: var(--plush-ink);
+  background-color: var(--plush-cream-light);
+  border: 2px solid color-mix(in srgb, var(--plush-ink) 70%, transparent);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--plush-shadow) 62%, transparent);
+  transition:
+    background-color 0.1s steps(2),
+    transform 0.08s steps(2),
+    box-shadow 0.08s steps(2);
+}
+
+.plush-icon-btn:hover:not(:disabled) {
+  background-color: color-mix(
+    in srgb,
+    var(--plush-gold) 28%,
+    var(--plush-cream-light)
+  );
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--plush-shadow) 62%, transparent);
+}
+
+.plush-icon-btn:active:not(:disabled) {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+}
+
+.plush-icon-btn:focus-visible {
+  outline: 2px dashed var(--plush-gold);
+  outline-offset: 2px;
+}
+
+.plush-icon-btn:disabled {
+  opacity: 0.45;
+}
+
+.plush-icon-btn.is-active {
+  background-color: var(--plush-gold);
+  border-color: var(--plush-ink);
+  color: var(--plush-ink);
+}
+
+/* 筛选片：小号像素标签按钮 */
+.plush-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  border-radius: 0;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  color: var(--plush-ink-soft);
+  background-color: var(--plush-cream-light);
+  border: 1px solid color-mix(in srgb, var(--plush-ink) 52%, transparent);
+  box-shadow: 2px 2px 0 color-mix(in srgb, var(--plush-shadow) 55%, transparent);
+  transition:
+    background-color 0.1s steps(2),
+    color 0.1s steps(2),
+    transform 0.08s steps(2),
+    box-shadow 0.08s steps(2);
+}
+
+.plush-chip:hover {
+  color: var(--plush-ink);
+  background-color: color-mix(
+    in srgb,
+    var(--plush-gold) 26%,
+    var(--plush-cream-light)
+  );
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0 color-mix(in srgb, var(--plush-shadow) 58%, transparent);
+}
+
+.plush-chip.is-active {
+  color: var(--plush-ink);
+  background-color: var(--plush-gold);
+  border-color: var(--plush-ink);
+  box-shadow:
+    inset 2px 2px 0 color-mix(in srgb, var(--plush-ink) 18%, transparent),
+    1px 1px 0 var(--plush-shadow);
+}
+
+/* 输入框：刻进纸面的方槽 */
+.plush-input {
+  border-radius: 0;
+  color: var(--plush-ink);
+  background-color: var(--plush-input-bg);
+  background-image: var(--pixel-dither);
+  border: 2px solid color-mix(in srgb, var(--plush-ink) 58%, transparent);
+  box-shadow:
+    inset 2px 2px 0 color-mix(in srgb, var(--plush-ink) 10%, transparent),
+    inset -1px -1px 0 color-mix(in srgb, #fffaf0 40%, transparent);
+  transition:
+    border-color 0.1s steps(2),
+    box-shadow 0.1s steps(2);
+}
+
+.plush-input::placeholder {
+  color: var(--plush-ink-soft);
+  opacity: 0.8;
+}
+
+.plush-input:focus,
+.plush-input:focus-visible {
+  outline: none;
+  border-color: var(--plush-ink);
+  box-shadow:
+    inset 2px 2px 0 color-mix(in srgb, var(--plush-ink) 10%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--plush-gold) 52%, transparent);
+}
+
+.plush-textarea {
+  border-radius: 0;
+  color: var(--plush-ink);
+  background-color: var(--plush-input-bg);
+  background-image: var(--pixel-dither);
+  border: 2px solid color-mix(in srgb, var(--plush-ink) 58%, transparent);
+  box-shadow: inset 2px 2px 0 color-mix(in srgb, var(--plush-ink) 10%, transparent);
+}
+
+.plush-textarea:focus {
+  outline: none;
+  border-color: var(--plush-ink);
+  box-shadow:
+    inset 2px 2px 0 color-mix(in srgb, var(--plush-ink) 10%, transparent),
+    0 0 0 3px color-mix(in srgb, var(--plush-gold) 52%, transparent);
+}
+
+/* 像素标签 */
+.plush-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 0;
+  padding: 0.1rem 0.4rem;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.02em;
+  color: var(--plush-ink);
+  background-color: var(--plush-mint-soft);
+  border: 1px solid color-mix(in srgb, var(--plush-ink) 42%, transparent);
+  box-shadow: 1px 1px 0 color-mix(in srgb, var(--plush-shadow) 40%, transparent);
+}
+
+.plush-tag-pink {
+  background-color: var(--plush-pink-soft);
+}
+.plush-tag-taro {
+  background-color: var(--plush-taro-soft);
+}
+.plush-tag-cream {
+  background-color: color-mix(in srgb, var(--plush-cream-light) 84%, transparent);
+}
+
+/* 像素虚线：用重复色块代替平滑虚线 */
+.plush-seam-bottom::after,
+.plush-seam-top::after {
+  content: "";
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  height: 2px;
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--plush-ink) 30%, transparent) 0 4px,
+    transparent 4px 8px
+  );
+  pointer-events: none;
+}
+.plush-seam-bottom::after {
+  bottom: 0;
+}
+.plush-seam-top::after {
+  top: 0;
+}
+
+/* 显示字体：硕大方块字 + 硬边立体投影 */
+.plush-embroidery {
+  font-family: var(--font-display);
+  font-synthesis-weight: none;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--plush-ink);
+  text-shadow: 2px 2px 0 color-mix(in srgb, var(--plush-ink) 15%, transparent);
+}
+
+/* 按钮尾部的像素箭头 */
+.plush-button-deco {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  flex: none;
+  background: currentColor;
+  clip-path: polygon(
+    0 30%,
+    40% 30%,
+    40% 0,
+    100% 50%,
+    40% 100%,
+    40% 70%,
+    0 70%
+  );
+  opacity: 0.75;
+}
+
+/* 像素星芒装饰 */
+.plush-pompom {
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  background: var(--plush-gold);
+  clip-path: polygon(
+    40% 0,
+    60% 0,
+    60% 20%,
+    80% 20%,
+    80% 40%,
+    100% 40%,
+    100% 60%,
+    80% 60%,
+    80% 80%,
+    60% 80%,
+    60% 100%,
+    40% 100%,
+    40% 80%,
+    20% 80%,
+    20% 60%,
+    0 60%,
+    0 40%,
+    20% 40%,
+    20% 20%,
+    40% 20%
+  );
+  filter: drop-shadow(1px 1px 0 color-mix(in srgb, var(--plush-shadow) 60%, transparent));
+}
+
+/* 侧栏顶部的风景横幅 */
+.pixel-banner {
+  position: relative;
+  border: 2px solid var(--plush-ink);
+  background-color: #2b5262;
+  background-image: linear-gradient(
+      90deg,
+      rgba(12, 20, 24, 0.66) 0%,
+      rgba(12, 20, 24, 0.34) 52%,
+      rgba(12, 20, 24, 0.12) 100%
+    ),
+    linear-gradient(180deg, rgba(16, 30, 38, 0.1), rgba(16, 30, 38, 0.4)),
+    url("./assets/pixel-landscape.svg");
+  background-size: cover, cover, cover;
+  background-position: center, center, center 55%;
+  box-shadow: 3px 3px 0 var(--plush-shadow);
+}
+.dark .pixel-banner {
+  background-color: #0b1220;
+  background-image: linear-gradient(
+      90deg,
+      rgba(4, 8, 14, 0.7) 0%,
+      rgba(4, 8, 14, 0.42) 52%,
+      rgba(4, 8, 14, 0.2) 100%
+    ),
+    linear-gradient(180deg, rgba(4, 8, 14, 0.2), rgba(4, 8, 14, 0.5)),
+    url("./assets/pixel-landscape-night.svg");
+}
+.pixel-banner .plush-embroidery {
+  color: var(--plush-cream-light);
+  text-shadow:
+    2px 2px 0 rgba(18, 26, 28, 0.9),
+    -1px 0 0 rgba(18, 26, 28, 0.8),
+    1px 0 0 rgba(18, 26, 28, 0.8),
+    0 -1px 0 rgba(18, 26, 28, 0.8),
+    0 1px 0 rgba(18, 26, 28, 0.8);
+}
+.pixel-banner .text-muted-foreground {
+  color: color-mix(in srgb, var(--plush-cream-light) 88%, transparent);
+  text-shadow: 1px 1px 0 rgba(18, 26, 28, 0.85);
+}
+
+/* 侧栏底部的像素明信片 */
+.pixel-postcard {
+  position: relative;
+  border: 2px solid var(--plush-ink);
+  background: #2f5766;
+  box-shadow: 3px 3px 0 var(--plush-shadow);
+  overflow: hidden;
+}
+.pixel-postcard svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.pixel-postcard-caption {
+  position: absolute;
+  left: 6px;
+  bottom: 4px;
+  font-family: var(--font-latin);
+  font-size: 9px;
+  letter-spacing: 0.14em;
+  color: var(--plush-cream-light);
+  text-shadow:
+    1px 1px 0 rgba(16, 24, 26, 0.85),
+    2px 2px 0 rgba(16, 24, 26, 0.35);
+}
+
+/* 空状态里的风景画框 */
+.pixel-scene {
+  width: min(320px, 100%);
+  aspect-ratio: 16 / 9;
+  border: 3px solid var(--plush-ink);
+  background-color: #2b5262;
+  background-image: url("./assets/pixel-landscape.svg");
+  background-size: cover;
+  background-position: center 60%;
+  box-shadow:
+    5px 5px 0 var(--plush-shadow),
+    inset 0 0 0 2px rgba(253, 244, 220, 0.3);
+}
+.dark .pixel-scene {
+  background-color: #0b1220;
+  background-image: url("./assets/pixel-landscape-night.svg");
+}
+
+/* 未读/列表圆点改成像素方块 */
+.pixel-dot {
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  flex: none;
+  background: var(--plush-gold-deep);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--plush-gold) 28%, transparent);
+}
+
+/* 信纸内页：像素横线 */
+.plush-note-paper {
+  background-color: color-mix(in srgb, var(--plush-cream-light) 55%, var(--plush-card));
+  background-image: var(--pixel-dither),
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 31px,
+      color-mix(in srgb, var(--plush-ink) 7%, transparent) 31px 32px
+    );
+  background-position: 0 0, 0 8px;
+}
+
+/* 对话框外壳 */
+.plush-dialog {
+  isolation: isolate;
+  border-radius: 0;
+  border: 2px solid var(--plush-ink);
+  background-color: var(--plush-card);
+  background-image: var(--pixel-dither), var(--pixel-fiber),
+    linear-gradient(
+      180deg,
+      var(--plush-cream-light) 0%,
+      var(--plush-card) 58%,
+      color-mix(in srgb, var(--plush-card) 84%, var(--plush-cream-deep)) 100%
+    );
+  box-shadow:
+    inset 2px 2px 0 var(--plush-bevel-hi),
+    inset -2px -2px 0 var(--plush-bevel-lo),
+    6px 6px 0 var(--plush-shadow);
+}
+.plush-dialog::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid color-mix(in srgb, var(--plush-ink) 18%, transparent);
+  pointer-events: none;
+}
+
+/* 提示气泡 */
+.plush-toast {
+  position: relative;
+  border-radius: 0;
+  border: 2px solid var(--plush-ink);
+  background-color: var(--plush-card);
+  background-image: var(--pixel-dither), var(--pixel-fiber);
+  box-shadow: 3px 3px 0 var(--plush-shadow);
+}
+
 /* 邮件正文 */
+.mail-html {
+  color: var(--plush-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
 .mail-html img {
   max-width: 100%;
   height: auto;
+  border-radius: 0;
 }
 .mail-html a {
-  color: var(--primary);
+  color: color-mix(in srgb, var(--plush-ink) 62%, var(--plush-pink) 38%);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .mail-html blockquote {
-  border-left: 3px solid var(--border);
+  border-left: 3px solid var(--plush-seam);
   margin: 0.75rem 0;
   padding-left: 0.75rem;
-  color: var(--muted-foreground);
+  color: var(--plush-ink-soft);
 }
 .mail-html table {
   border-collapse: collapse;
@@ -149,7 +1014,7 @@
 }
 .mail-html td,
 .mail-html th {
-  border: 1px solid var(--border);
+  border: 1px solid var(--plush-seam);
   padding: 4px 6px;
 }
 .mail-html pre {
@@ -161,9 +1026,35 @@
   text-align: center;
 }
 
+/*
+ * 深色模式下邮件正文仍铺一张浅色信纸：
+ * 绝大多数邮件按白底设计，保留原始配色才不会出现深字压深底。
+ */
+.dark .mail-html {
+  color: #33261a;
+  background-color: #f5e7c8;
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0 31px,
+    rgba(51, 38, 26, 0.07) 31px 32px
+  );
+  background-position: 0 8px;
+  box-shadow: inset 0 0 0 1px rgba(51, 38, 26, 0.28);
+}
+.dark .mail-html a {
+  color: #a94a32;
+}
+.dark .mail-html blockquote {
+  color: #7d6547;
+  border-left-color: #b5915f;
+}
+
 /* 富文本编辑器 */
 .ProseMirror {
   outline: none;
+  color: var(--plush-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
 }
 .ProseMirror p {
   margin: 0.3rem 0;
@@ -177,13 +1068,13 @@
   padding-left: 1.5rem;
 }
 .ProseMirror blockquote {
-  border-left: 3px solid var(--border);
+  border-left: 3px solid var(--plush-seam);
   padding-left: 0.75rem;
-  color: var(--muted-foreground);
+  color: var(--plush-ink-soft);
 }
 .ProseMirror pre {
-  background: var(--muted);
-  border-radius: 4px;
+  background: var(--plush-cream-deep);
+  border-radius: 0;
   padding: 0.5rem;
   font-family: ui-monospace, monospace;
   white-space: pre-wrap;
@@ -191,11 +1082,23 @@
 .ProseMirror img {
   max-width: 100%;
   height: auto;
+  border-radius: 0;
 }
 .ProseMirror p.is-editor-empty:first-child::before {
   content: attr(data-placeholder);
-  color: var(--muted-foreground);
+  color: var(--plush-ink-soft);
   float: left;
   height: 0;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plush-btn,
+  .plush-chip,
+  .plush-icon-btn,
+  .plush-patch,
+  .plush-input,
+  input[type="checkbox"] {
+    transition: none;
+  }
 }
